@@ -3,7 +3,9 @@ package com.utku.studentmanagementapi.mapper;
 import com.utku.studentmanagementapi.dto.request.StudentCreateRequest;
 import com.utku.studentmanagementapi.dto.response.StudentResponse;
 import com.utku.studentmanagementapi.entity.Student;
+import org.springframework.stereotype.Component;
 
+@Component
 public class StudentMapper {
     public Student toStudent(StudentCreateRequest request) {
         return Student.builder()
