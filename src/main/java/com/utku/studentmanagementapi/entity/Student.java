@@ -3,6 +3,7 @@ package com.utku.studentmanagementapi.entity;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -12,14 +13,24 @@ import java.time.LocalDate;
 public class Student {
 
     private Long id;
+
     private String firstName;
+
     private String lastName;
+
     private String email;
+
     private LocalDate birthDate;
+
     private String phoneNumber;
-    private boolean isActive;
+
+    private boolean active;
+
     private LocalDate enrollmentDate;
-    private LocalDate createdAt;
-    private LocalDate updatedAt;
+
+    private LocalDateTime createdAt;
+
+    private LocalDateTime updatedAt;
+
     private String department;
 }
