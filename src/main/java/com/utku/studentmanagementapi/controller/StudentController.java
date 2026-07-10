@@ -1,8 +1,12 @@
 package com.utku.studentmanagementapi.controller;
 
 import com.utku.studentmanagementapi.dto.request.StudentCreateRequest;
+import com.utku.studentmanagementapi.dto.request.StudentUpdateRequest;
+import com.utku.studentmanagementapi.dto.response.PageResponse;
 import com.utku.studentmanagementapi.dto.response.StudentResponse;
 import com.utku.studentmanagementapi.service.StudentService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,13 +23,26 @@ public class StudentController {
     }
 
     @PostMapping
-    public StudentResponse createStudent(@RequestBody StudentCreateRequest request) {
+    public StudentResponse createStudent(@Valid @RequestBody StudentCreateRequest request) {
         return studentService.createStudent(request);
     }
 
     @GetMapping
-    public List<StudentResponse> getAllStudents() {
-        return studentService.getAllStudents();
+    public PageResponse<StudentResponse> getAllStudents(
+
+            @RequestParam(defaultValue = "false") boolean includeInactive,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asd") String direction
+
+    ) {
+        return studentService.getAllStudents(
+                includeInactive,
+                page,
+                size,
+                sortBy,
+                direction);
     }
 
     @GetMapping("/{id}")
@@ -33,4 +50,14 @@ public class StudentController {
         return studentService.getStudentById(id);
     }
 
+    @PutMapping("/{id}")
+    public StudentResponse updateStudent(@PathVariable Long id, @Valid @RequestBody StudentUpdateRequest request) {
+        return studentService.updateStudent(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteStudent(@PathVariable Long id) {
+        studentService.deleteStudent(id);
+    }
 }

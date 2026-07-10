@@ -1,6 +1,7 @@
 package com.utku.studentmanagementapi.mapper;
 
 import com.utku.studentmanagementapi.dto.request.StudentCreateRequest;
+import com.utku.studentmanagementapi.dto.request.StudentUpdateRequest;
 import com.utku.studentmanagementapi.dto.response.StudentResponse;
 import com.utku.studentmanagementapi.entity.Student;
 import org.springframework.stereotype.Component;
@@ -33,4 +34,14 @@ public class StudentMapper {
                 student.getDepartment()
         );
     }
+
+    public void updateStudentFromRequest(Student student, StudentUpdateRequest request) {
+        student.setFirstName(request.firstName());
+        student.setLastName(request.lastName());
+        student.setEmail(request.email());
+        student.setBirthDate(request.birthDate());
+        student.setPhoneNumber(request.phoneNumber());
+        student.setDepartment(request.department());
+    }
+
 }

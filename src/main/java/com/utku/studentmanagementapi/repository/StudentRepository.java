@@ -33,10 +33,29 @@ public class StudentRepository {
                 .toList();
     }
 
+    public List<Student> findAllActive() {
+        return students.values()
+                .stream()
+                .filter(Student::isActive)
+                .sorted(Comparator.comparing(Student::getId))
+                .toList();
+    }
+
     public Optional<Student> findById(Long id) {
         return Optional.ofNullable(students.get(id));
     }
 
+    public void deleteById(Long id) {
+        students.remove(id);
+    }
+
+    public boolean existsByEmail(String email) {
+        return students.values().stream().anyMatch(student -> student.getEmail().equalsIgnoreCase(email));
+    }
+
+    public boolean existsByEmailAndIdNot(String email, Long id) {
+        return students.values().stream().anyMatch(student -> student.getEmail().equalsIgnoreCase(email) && !student.getId().equals(id));
+    }
 
 }
 
