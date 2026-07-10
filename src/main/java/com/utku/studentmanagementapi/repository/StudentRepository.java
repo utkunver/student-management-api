@@ -1,57 +1,19 @@
 package com.utku.studentmanagementapi.repository;
 
 import com.utku.studentmanagementapi.entity.Student;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
-@Repository
-public class StudentRepository {
+public interface StudentRepository extends JpaRepository<Student, Long> {
 
-    private final Map<Long, Student> students = new ConcurrentHashMap<>();
-    private final AtomicLong idGenerator = new AtomicLong(1);
+    boolean existsByEmailIgnoreCase(String email);
 
-    public Student save(Student student) {
+    boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
 
-        if (student.getId() == null) {
-            student.setId(idGenerator.getAndIncrement());
-        }
+    List<Student> findAllByActiveTrue();
 
-        students.put(student.getId(), student);
-        return student;
-    }
-
-    public List<Student> findAll() {
-        return students.values()
-                .stream()
-                .sorted(Comparator.comparing(Student::getId))
-                .toList();
-    }
-
-    public List<Student> findAllActive() {
-        return students.values()
-                .stream()
-                .filter(Student::isActive)
-                .sorted(Comparator.comparing(Student::getId))
-                .toList();
-    }
-
-    public Optional<Student> findById(Long id) {
-        return Optional.ofNullable(students.get(id));
-    }
-
-    public boolean existsByEmail(String email) {
-        return students.values().stream().anyMatch(student -> student.getEmail().equalsIgnoreCase(email));
-    }
-
-    public boolean existsByEmailAndIdNot(String email, Long id) {
-        return students.values().stream().anyMatch(student -> student.getEmail().equalsIgnoreCase(email) && !student.getId().equals(id));
-    }
-
+    Optional<Student> findByIdAndActiveTrue(Long id);
+    
 }
-

@@ -31,7 +31,7 @@ public class StudentService {
 
     public StudentResponse createStudent(StudentCreateRequest request) {
 
-        if (studentRepository.existsByEmail(request.email())) {
+        if (studentRepository.existsByEmailIgnoreCase(request.email())) {
             throw new StudentAlreadyExistsException(request.email());
         }
 
@@ -74,7 +74,7 @@ public class StudentService {
 
         List<Student> students = includeInactive
                 ? studentRepository.findAll()
-                : studentRepository.findAllActive();
+                : studentRepository.findAllByActiveTrue();
 
         Comparator<Student> comparator = getStudentComparator(sortBy);
 
@@ -124,7 +124,7 @@ public class StudentService {
     public StudentResponse updateStudent(Long id, StudentUpdateRequest request) {
         Student student = findActiveStudentById(id);
 
-        if (studentRepository.existsByEmailAndIdNot(request.email(), id)) {
+        if (studentRepository.existsByEmailIgnoreCaseAndIdNot(request.email(), id)) {
             throw new StudentAlreadyExistsException(request.email());
         }
         studentMapper.updateStudentFromRequest(student, request);
@@ -142,7 +142,7 @@ public class StudentService {
     }
 
     private Student findActiveStudentById(Long id) {
-        Student student = studentRepository.findById(id).orElseThrow(
+        Student student = studentRepository.findByIdAndActiveTrue(id).orElseThrow(
                 () -> new StudentNotFoundException(id)
         );
         if (!student.isActive()) {
