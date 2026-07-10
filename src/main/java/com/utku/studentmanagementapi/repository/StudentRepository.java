@@ -45,10 +45,6 @@ public class StudentRepository {
         return Optional.ofNullable(students.get(id));
     }
 
-    public void deleteById(Long id) {
-        students.remove(id);
-    }
-
     public boolean existsByEmail(String email) {
         return students.values().stream().anyMatch(student -> student.getEmail().equalsIgnoreCase(email));
     }

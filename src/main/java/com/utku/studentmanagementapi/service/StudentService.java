@@ -5,6 +5,7 @@ import com.utku.studentmanagementapi.dto.request.StudentUpdateRequest;
 import com.utku.studentmanagementapi.dto.response.PageResponse;
 import com.utku.studentmanagementapi.dto.response.StudentResponse;
 import com.utku.studentmanagementapi.entity.Student;
+import com.utku.studentmanagementapi.exception.BadRequestException;
 import com.utku.studentmanagementapi.exception.StudentAlreadyExistsException;
 import com.utku.studentmanagementapi.exception.StudentNotFoundException;
 import com.utku.studentmanagementapi.mapper.StudentMapper;
@@ -50,12 +51,13 @@ public class StudentService {
 
     private Comparator<Student> getStudentComparator(String sortBy) {
         return switch (sortBy) {
+            case "id" -> Comparator.comparing(Student::getId);
             case "firstName" -> Comparator.comparing(Student::getFirstName, String.CASE_INSENSITIVE_ORDER);
             case "lastName" -> Comparator.comparing(Student::getLastName, String.CASE_INSENSITIVE_ORDER);
             case "email" -> Comparator.comparing(Student::getEmail, String.CASE_INSENSITIVE_ORDER);
             case "department" -> Comparator.comparing(Student::getDepartment, String.CASE_INSENSITIVE_ORDER);
             case "createAt" -> Comparator.comparing(Student::getCreatedAt);
-            default -> Comparator.comparing(Student::getId);
+            default -> throw new IllegalArgumentException("Invalid sort by parameter: " + sortBy);
         };
     }
 
@@ -66,6 +68,9 @@ public class StudentService {
             String sortBy,
             String direction
     ) {
+
+        validatePaginationParameters(page, size, direction);
+        validateSortByParameter(sortBy);
 
         List<Student> students = includeInactive
                 ? studentRepository.findAll()
@@ -145,6 +150,30 @@ public class StudentService {
 
         }
         return student;
+    }
+
+    private void validatePaginationParameters(int page, int size, String direction) {
+        if (page < 0) {
+            throw new BadRequestException("Page number cannot be negative");
+        }
+        if (size <= 0) {
+            throw new BadRequestException("Page size must be greater than zero");
+        }
+        if (size > 100) {
+            throw new BadRequestException("Page size cannot be greater than 100");
+        }
+        if (!direction.equalsIgnoreCase("asc") && !direction.equalsIgnoreCase("desc")) {
+            throw new BadRequestException("Direction must be either 'asc' or 'desc'");
+        }
+    }
+
+    private void validateSortByParameter(String sortBy) {
+
+        List<String> allowedSortFields = List.of("id", "firstName", "lastName", "email", "department", "createAt");
+
+        if (!allowedSortFields.contains(sortBy)) {
+            throw new BadRequestException("Invalid sort by parameter. Allowed values: " + String.join(", ", allowedSortFields));
+        }
     }
 
 }
