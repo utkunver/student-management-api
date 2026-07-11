@@ -41,7 +41,9 @@ public class Student {
 
     private LocalDateTime updatedAt;
 
-    private String department;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "department_id")
+    private Department department;
 
     @PrePersist
     protected void onCreate() {

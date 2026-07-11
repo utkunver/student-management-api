@@ -14,7 +14,8 @@ public record StudentResponse(
         LocalDate enrollmentDate,
         LocalDateTime createdAt,
         LocalDateTime updatedAt,
-        String department
+        Long departmentId,
+        String departmentName
 ) {
 
 }

@@ -4,11 +4,14 @@ import com.utku.studentmanagementapi.dto.request.StudentCreateRequest;
 import com.utku.studentmanagementapi.dto.request.StudentUpdateRequest;
 import com.utku.studentmanagementapi.dto.response.PageResponse;
 import com.utku.studentmanagementapi.dto.response.StudentResponse;
+import com.utku.studentmanagementapi.entity.Department;
 import com.utku.studentmanagementapi.entity.Student;
 import com.utku.studentmanagementapi.exception.BadRequestException;
+import com.utku.studentmanagementapi.exception.DepartmentNotFoundException;
 import com.utku.studentmanagementapi.exception.StudentAlreadyExistsException;
 import com.utku.studentmanagementapi.exception.StudentNotFoundException;
 import com.utku.studentmanagementapi.mapper.StudentMapper;
+import com.utku.studentmanagementapi.repository.DepartmentRepository;
 import com.utku.studentmanagementapi.repository.StudentRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -18,7 +21,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -27,11 +29,13 @@ public class StudentService {
 
     private final StudentRepository studentRepository;
     private final StudentMapper studentMapper;
+    private final DepartmentRepository departmentRepository;
 
 
-    public StudentService(StudentRepository studentRepository, StudentMapper studentMapper) {
+    public StudentService(StudentRepository studentRepository, StudentMapper studentMapper, DepartmentRepository departmentRepository) {
         this.studentRepository = studentRepository;
         this.studentMapper = studentMapper;
+        this.departmentRepository = departmentRepository;
     }
 
     public StudentResponse createStudent(StudentCreateRequest request) {
@@ -40,7 +44,13 @@ public class StudentService {
             throw new StudentAlreadyExistsException(request.email());
         }
 
+        Department department = departmentRepository.findById(request.departmentId()).orElseThrow(
+                () -> new DepartmentNotFoundException(request.departmentId())
+        );
+
         Student student = studentMapper.toStudent(request);
+
+        student.setDepartment(department);
 
         student.setActive(true);
         student.setEnrollmentDate(LocalDate.now());
@@ -97,7 +107,12 @@ public class StudentService {
         if (studentRepository.existsByEmailIgnoreCaseAndIdNot(request.email(), id)) {
             throw new StudentAlreadyExistsException(request.email());
         }
+        Department department = departmentRepository.findById(request.departmentId()).orElseThrow(
+                () -> new DepartmentNotFoundException(request.departmentId())
+        );
+
         studentMapper.updateStudentFromRequest(student, request);
+        student.setDepartment(department);
         return studentMapper.toResponse(student);
     }
 

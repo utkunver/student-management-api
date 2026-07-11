@@ -3,6 +3,7 @@ package com.utku.studentmanagementapi.mapper;
 import com.utku.studentmanagementapi.dto.request.StudentCreateRequest;
 import com.utku.studentmanagementapi.dto.request.StudentUpdateRequest;
 import com.utku.studentmanagementapi.dto.response.StudentResponse;
+import com.utku.studentmanagementapi.entity.Department;
 import com.utku.studentmanagementapi.entity.Student;
 import org.springframework.stereotype.Component;
 
@@ -15,11 +16,13 @@ public class StudentMapper {
                 .email(request.email())
                 .birthDate(request.birthDate())
                 .phoneNumber(request.phoneNumber())
-                .department(request.department())
                 .build();
     }
 
     public StudentResponse toResponse(Student student) {
+
+        Department department = student.getDepartment();
+
         return new StudentResponse(
                 student.getId(),
                 student.getFirstName(),
@@ -31,7 +34,8 @@ public class StudentMapper {
                 student.getEnrollmentDate(),
                 student.getCreatedAt(),
                 student.getUpdatedAt(),
-                student.getDepartment()
+                department != null ? department.getId() : null,
+                department != null ? department.getName() : null
         );
     }
 
@@ -41,7 +45,6 @@ public class StudentMapper {
         student.setEmail(request.email());
         student.setBirthDate(request.birthDate());
         student.setPhoneNumber(request.phoneNumber());
-        student.setDepartment(request.department());
     }
 
 }

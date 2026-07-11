@@ -23,7 +23,7 @@ public record StudentUpdateRequest(
                 message = "Phone number must contain only digits and be between 10 and 15 characters"
         )
         String phoneNumber,
-        @NotNull(message = "Department is required ")
-        String department
+        @NotNull(message = "Department id is required ")
+        Long departmentId
 ) {
 }
