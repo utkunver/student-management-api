@@ -1,9 +1,10 @@
 package com.utku.studentmanagementapi.repository;
 
 import com.utku.studentmanagementapi.entity.Student;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.List;
 import java.util.Optional;
 
 public interface StudentRepository extends JpaRepository<Student, Long> {
@@ -12,8 +13,8 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
 
     boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
 
-    List<Student> findAllByActiveTrue();
+    Page<Student> findAllByActiveTrue(Pageable pageable);
 
     Optional<Student> findByIdAndActiveTrue(Long id);
-    
+
 }

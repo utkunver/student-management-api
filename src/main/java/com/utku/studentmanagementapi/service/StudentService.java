@@ -10,14 +10,19 @@ import com.utku.studentmanagementapi.exception.StudentAlreadyExistsException;
 import com.utku.studentmanagementapi.exception.StudentNotFoundException;
 import com.utku.studentmanagementapi.mapper.StudentMapper;
 import com.utku.studentmanagementapi.repository.StudentRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 
 @Service
+@Transactional
 public class StudentService {
 
     private final StudentRepository studentRepository;
@@ -37,30 +42,15 @@ public class StudentService {
 
         Student student = studentMapper.toStudent(request);
 
-        LocalDateTime now = LocalDateTime.now();
-
         student.setActive(true);
         student.setEnrollmentDate(LocalDate.now());
-        student.setCreatedAt(now);
-        student.setUpdatedAt(now);
 
         Student savedStudent = studentRepository.save(student);
 
         return studentMapper.toResponse(savedStudent);
     }
 
-    private Comparator<Student> getStudentComparator(String sortBy) {
-        return switch (sortBy) {
-            case "id" -> Comparator.comparing(Student::getId);
-            case "firstName" -> Comparator.comparing(Student::getFirstName, String.CASE_INSENSITIVE_ORDER);
-            case "lastName" -> Comparator.comparing(Student::getLastName, String.CASE_INSENSITIVE_ORDER);
-            case "email" -> Comparator.comparing(Student::getEmail, String.CASE_INSENSITIVE_ORDER);
-            case "department" -> Comparator.comparing(Student::getDepartment, String.CASE_INSENSITIVE_ORDER);
-            case "createAt" -> Comparator.comparing(Student::getCreatedAt);
-            default -> throw new IllegalArgumentException("Invalid sort by parameter: " + sortBy);
-        };
-    }
-
+    @Transactional(readOnly = true)
     public PageResponse<StudentResponse> getAllStudents(
             boolean includeInactive,
             int page,
@@ -72,50 +62,31 @@ public class StudentService {
         validatePaginationParameters(page, size, direction);
         validateSortByParameter(sortBy);
 
-        List<Student> students = includeInactive
-                ? studentRepository.findAll()
-                : studentRepository.findAllByActiveTrue();
+        Sort sort = Sort.by(Sort.Direction.fromString(direction), sortBy);
+        Pageable pageable = PageRequest.of(page, size, sort);
 
-        Comparator<Student> comparator = getStudentComparator(sortBy);
+        Page<Student> studentPage = includeInactive
+                ? studentRepository.findAll(pageable)
+                : studentRepository.findAllByActiveTrue(pageable);
 
-        if ("desc".equalsIgnoreCase(direction)) {
-            comparator = comparator.reversed();
-        }
-
-        List<Student> sortedStudents = students.stream()
-                .sorted(comparator)
+        List<StudentResponse> content = studentPage.getContent()
+                .stream()
+                .map(studentMapper::toResponse)
                 .toList();
-
-
-        int totalElements = sortedStudents.size();
-        int totalPages = (int) Math.ceil((double) totalElements / size);
-
-        int fromIndex = page * size;
-        int toIndex = Math.min(fromIndex + size, totalElements);
-        List<StudentResponse> content;
-
-        if (fromIndex < totalElements) {
-            content = sortedStudents.subList(fromIndex, toIndex)
-                    .stream()
-                    .map(studentMapper::toResponse)
-                    .toList();
-        } else {
-            content = List.of();
-        }
-
 
         return new PageResponse<>(
                 content,
-                page,
-                size,
-                totalElements,
-                totalPages,
-                page == 0,
-                page >= totalPages - 1
+                studentPage.getNumber(),
+                studentPage.getSize(),
+                studentPage.getTotalElements(),
+                studentPage.getTotalPages(),
+                studentPage.isFirst(),
+                studentPage.isLast()
         );
 
     }
 
+    @Transactional(readOnly = true)
     public StudentResponse getStudentById(Long id) {
         Student student = findActiveStudentById(id);
         return studentMapper.toResponse(student);
@@ -123,22 +94,16 @@ public class StudentService {
 
     public StudentResponse updateStudent(Long id, StudentUpdateRequest request) {
         Student student = findActiveStudentById(id);
-
         if (studentRepository.existsByEmailIgnoreCaseAndIdNot(request.email(), id)) {
             throw new StudentAlreadyExistsException(request.email());
         }
         studentMapper.updateStudentFromRequest(student, request);
-        student.setUpdatedAt(LocalDateTime.now());
-        Student updatedStudent = studentRepository.save(student);
-        return studentMapper.toResponse(updatedStudent);
+        return studentMapper.toResponse(student);
     }
 
     public void deleteStudent(Long id) {
         Student student = findActiveStudentById(id);
         student.setActive(false);
-
-
-        studentRepository.save(student);
     }
 
     private Student findActiveStudentById(Long id) {
