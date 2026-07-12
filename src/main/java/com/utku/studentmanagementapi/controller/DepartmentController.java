@@ -4,12 +4,14 @@ import com.utku.studentmanagementapi.dto.request.DepartmentCreateRequest;
 import com.utku.studentmanagementapi.dto.request.DepartmentUpdateRequest;
 import com.utku.studentmanagementapi.dto.response.DepartmentResponse;
 import com.utku.studentmanagementapi.service.DepartmentService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Tag(name = "Departments", description = "Department management endpoints")
 @RestController
 @RequestMapping("/api/departments")
 public class DepartmentController {
