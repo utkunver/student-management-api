@@ -44,7 +44,7 @@ public class StudentService {
             throw new StudentAlreadyExistsException(request.email());
         }
 
-        Department department = departmentRepository.findById(request.departmentId()).orElseThrow(
+        Department department = departmentRepository.findByIdAndActiveTrue(request.departmentId()).orElseThrow(
                 () -> new DepartmentNotFoundException(request.departmentId())
         );
 
@@ -107,7 +107,7 @@ public class StudentService {
         if (studentRepository.existsByEmailIgnoreCaseAndIdNot(request.email(), id)) {
             throw new StudentAlreadyExistsException(request.email());
         }
-        Department department = departmentRepository.findById(request.departmentId()).orElseThrow(
+        Department department = departmentRepository.findByIdAndActiveTrue(request.departmentId()).orElseThrow(
                 () -> new DepartmentNotFoundException(request.departmentId())
         );
 
@@ -149,7 +149,7 @@ public class StudentService {
 
     private void validateSortByParameter(String sortBy) {
 
-        List<String> allowedSortFields = List.of("id", "firstName", "lastName", "email", "department", "createAt");
+        List<String> allowedSortFields = List.of("id", "firstName", "lastName", "email", "department", "createdAt");
 
         if (!allowedSortFields.contains(sortBy)) {
             throw new BadRequestException("Invalid sort by parameter. Allowed values: " + String.join(", ", allowedSortFields));
