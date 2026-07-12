@@ -1,11 +1,12 @@
 package com.utku.studentmanagementapi.controller;
 
+import com.utku.studentmanagementapi.dto.request.DepartmentCreateRequest;
+import com.utku.studentmanagementapi.dto.request.DepartmentUpdateRequest;
 import com.utku.studentmanagementapi.dto.response.DepartmentResponse;
 import com.utku.studentmanagementapi.service.DepartmentService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -28,5 +29,23 @@ public class DepartmentController {
     public DepartmentResponse getDepartmentById(@PathVariable Long id) {
         return departmentService.getDepartmentById(id);
     }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public DepartmentResponse createDepartment(@Valid @RequestBody DepartmentCreateRequest request) {
+        return departmentService.createDepartment(request);
+    }
+
+    @PutMapping("/{id}")
+    public DepartmentResponse updateDepartment(@PathVariable Long id, @Valid @RequestBody DepartmentUpdateRequest request) {
+        return departmentService.updateDepartment(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteDepartment(@PathVariable Long id) {
+        departmentService.deleteDepartment(id);
+    }
+
 
 }

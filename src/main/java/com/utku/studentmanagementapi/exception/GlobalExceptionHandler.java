@@ -91,7 +91,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleDepartmentNotFoundException(
             DepartmentNotFoundException exception,
             HttpServletRequest request
-    ){
+    ) {
         ApiError apiError = new ApiError(
                 LocalDateTime.now(),
                 HttpStatus.NOT_FOUND.value(),
@@ -103,4 +103,35 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(apiError);
     }
 
+    @ExceptionHandler(DepartmentAlreadyExistsException.class)
+    public ResponseEntity<ApiError> handleDepartmentAlreadyExistsException(
+            DepartmentAlreadyExistsException exception,
+            HttpServletRequest request
+    ) {
+        ApiError apiError = new ApiError(
+                LocalDateTime.now(),
+                HttpStatus.CONFLICT.value(),
+                HttpStatus.CONFLICT.getReasonPhrase(),
+                exception.getMessage(),
+                request.getRequestURI(),
+                Map.of()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(apiError);
+    }
+
+    @ExceptionHandler(DepartmentInUseException.class)
+    public ResponseEntity<ApiError> handleDepartmentInUseException(
+            DepartmentInUseException exception,
+            HttpServletRequest request
+    ) {
+        ApiError apiError = new ApiError(
+                LocalDateTime.now(),
+                HttpStatus.CONFLICT.value(),
+                HttpStatus.CONFLICT.getReasonPhrase(),
+                exception.getMessage(),
+                request.getRequestURI(),
+                Map.of()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(apiError);
+    }
 }

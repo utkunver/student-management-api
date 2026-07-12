@@ -14,9 +14,8 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
 
     boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
 
-    @Override
-    @EntityGraph(attributePaths = "department")
-    Page<Student> findAll(Pageable pageable);
+    boolean existsByDepartment_IdAndActiveTrue(Long departmentId);
+
 
     @EntityGraph(attributePaths = "department")
     Page<Student> findAllByActiveTrue(Pageable pageable);
