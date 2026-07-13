@@ -41,12 +41,7 @@ public class DepartmentService {
 
     @Transactional(readOnly = true)
     public DepartmentResponse getDepartmentById(Long id) {
-        Department department = departmentRepository.findById(id)
-                .filter(Department::isActive)
-                .orElseThrow(
-                        () -> new DepartmentNotFoundException(id)
-                );
-
+        Department department = findActiveDepartmentById(id);
         return departmentMapper.toResponse(department);
     }
 

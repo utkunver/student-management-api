@@ -5,9 +5,9 @@ import jakarta.validation.constraints.*;
 import java.time.LocalDate;
 
 public record StudentCreateRequest(
-        @NotBlank(message = "First name is required ")
+        @NotBlank(message = "First name is required")
         String firstName,
-        @NotBlank(message = "Last name is required ")
+        @NotBlank(message = "Last name is required")
         String lastName,
         @NotBlank(message = "Email is required ")
         @Email(message = "Email is not valid")
@@ -20,7 +20,7 @@ public record StudentCreateRequest(
                 message = "Phone number must contain only digits and be between 10 and 15 characters"
         )
         String phoneNumber,
-        @NotNull(message = "Department id is required ")
+        @NotNull(message = "Department id is required")
         Long departmentId
 ) {
 }

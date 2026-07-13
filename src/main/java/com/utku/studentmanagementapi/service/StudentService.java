@@ -122,14 +122,9 @@ public class StudentService {
     }
 
     private Student findActiveStudentById(Long id) {
-        Student student = studentRepository.findByIdAndActiveTrue(id).orElseThrow(
+        return studentRepository.findByIdAndActiveTrue(id).orElseThrow(
                 () -> new StudentNotFoundException(id)
         );
-        if (!student.isActive()) {
-            throw new StudentNotFoundException(id);
-
-        }
-        return student;
     }
 
     private void validatePaginationParameters(int page, int size, String direction) {
@@ -149,7 +144,7 @@ public class StudentService {
 
     private void validateSortByParameter(String sortBy) {
 
-        List<String> allowedSortFields = List.of("id", "firstName", "lastName", "email", "department", "createdAt");
+        List<String> allowedSortFields = List.of("id", "firstName", "lastName", "email", "createdAt");
 
         if (!allowedSortFields.contains(sortBy)) {
             throw new BadRequestException("Invalid sort by parameter. Allowed values: " + String.join(", ", allowedSortFields));

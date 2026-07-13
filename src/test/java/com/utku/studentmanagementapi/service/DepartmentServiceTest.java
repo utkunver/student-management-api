@@ -1,6 +1,7 @@
 package com.utku.studentmanagementapi.service;
 
 import com.utku.studentmanagementapi.dto.request.DepartmentCreateRequest;
+import com.utku.studentmanagementapi.dto.request.DepartmentUpdateRequest;
 import com.utku.studentmanagementapi.dto.response.DepartmentResponse;
 import com.utku.studentmanagementapi.entity.Department;
 import com.utku.studentmanagementapi.exception.DepartmentAlreadyExistsException;
@@ -16,15 +17,20 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.anyLong;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 
 @ExtendWith(MockitoExtension.class)
-public class DepartmentServiceTest {
+class DepartmentServiceTest {
 
     @Mock
     private DepartmentRepository departmentRepository;
@@ -36,15 +42,88 @@ public class DepartmentServiceTest {
     private DepartmentService departmentService;
 
     @Test
-    void createDepartment_shouldCreateActiveDepartment_whenCodeIsUnique() {
-        DepartmentCreateRequest request = new DepartmentCreateRequest("Mathematics", "Math");
+    void getAllDepartments_shouldReturnMappedActiveDepartments() {
+        Department department = Department.builder()
+                .id(1L)
+                .name("Computer Engineering")
+                .code("CENG")
+                .active(true)
+                .build();
+        DepartmentResponse response = new DepartmentResponse(
+                1L,
+                "Computer Engineering",
+                "CENG",
+                true,
+                LocalDateTime.now(),
+                LocalDateTime.now()
+        );
 
-        Department department = Department.builder().name("Mathematics").code("Math").active(false).build();
+        when(departmentRepository.findAllByActiveTrue())
+                .thenReturn(List.of(department));
+        when(departmentMapper.toResponse(department))
+                .thenReturn(response);
+
+        List<DepartmentResponse> result = departmentService.getAllDepartments();
+
+        assertThat(result).containsExactly(response);
+
+        verify(departmentRepository).findAllByActiveTrue();
+        verify(departmentMapper).toResponse(department);
+    }
+
+    @Test
+    void getDepartmentById_shouldReturnMappedDepartment_whenDepartmentExistsAndActive() {
+        Department department = Department.builder()
+                .id(1L)
+                .name("Computer Engineering")
+                .code("CENG")
+                .active(true)
+                .build();
+        DepartmentResponse response = new DepartmentResponse(
+                1L,
+                "Computer Engineering",
+                "CENG",
+                true,
+                LocalDateTime.now(),
+                LocalDateTime.now()
+        );
+
+        when(departmentRepository.findByIdAndActiveTrue(1L))
+                .thenReturn(Optional.of(department));
+        when(departmentMapper.toResponse(department))
+                .thenReturn(response);
+
+        DepartmentResponse result = departmentService.getDepartmentById(1L);
+
+        assertThat(result).isSameAs(response);
+
+        verify(departmentRepository).findByIdAndActiveTrue(1L);
+        verify(departmentMapper).toResponse(department);
+    }
+
+    @Test
+    void getDepartmentById_shouldThrowException_whenDepartmentDoesNotExist() {
+        when(departmentRepository.findByIdAndActiveTrue(99L))
+                .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> departmentService.getDepartmentById(99L))
+                .isInstanceOf(DepartmentNotFoundException.class)
+                .hasMessageContaining("99");
+
+        verify(departmentRepository).findByIdAndActiveTrue(99L);
+        verify(departmentMapper, never()).toResponse(any());
+    }
+
+    @Test
+    void createDepartment_shouldCreateActiveDepartment_whenCodeIsUnique() {
+        DepartmentCreateRequest request = new DepartmentCreateRequest("Mathematics", "math");
+
+        Department department = Department.builder().name("Mathematics").code("MATH").active(false).build();
 
         Department savedDepartment = Department.builder()
                 .id(1L)
                 .name("Mathematics")
-                .code("Math")
+                .code("MATH")
                 .active(true)
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
@@ -52,7 +131,7 @@ public class DepartmentServiceTest {
         DepartmentResponse response = new DepartmentResponse(
                 1L,
                 "Mathematics",
-                "Math",
+                "MATH",
                 true,
                 LocalDateTime.now(),
                 LocalDateTime.now());
@@ -70,7 +149,7 @@ public class DepartmentServiceTest {
 
         assertThat(result.id()).isEqualTo(1L);
         assertThat(result.name()).isEqualTo("Mathematics");
-        assertThat(result.code()).isEqualTo("Math");
+        assertThat(result.code()).isEqualTo("MATH");
         assertThat(result.active()).isTrue();
 
         assertThat(department.isActive()).isTrue();
@@ -159,6 +238,93 @@ public class DepartmentServiceTest {
 
         verify(departmentRepository).findByIdAndActiveTrue(3L);
         verify(studentRepository).existsByDepartment_IdAndActiveTrue(3L);
+    }
+
+    @Test
+    void updateDepartment_shouldUpdateDepartment_whenCodeIsUnique() {
+        DepartmentUpdateRequest request = new DepartmentUpdateRequest(
+                "Software Engineering",
+                "seng"
+        );
+        Department department = Department.builder()
+                .id(1L)
+                .name("Computer Engineering")
+                .code("CENG")
+                .active(true)
+                .build();
+        DepartmentResponse response = new DepartmentResponse(
+                1L,
+                "Software Engineering",
+                "SENG",
+                true,
+                LocalDateTime.now(),
+                LocalDateTime.now()
+        );
+
+        when(departmentRepository.findByIdAndActiveTrue(1L))
+                .thenReturn(Optional.of(department));
+        when(departmentRepository.existsByCodeIgnoreCaseAndIdNot("SENG", 1L))
+                .thenReturn(false);
+        when(departmentMapper.toResponse(department))
+                .thenReturn(response);
+
+        DepartmentResponse result = departmentService.updateDepartment(1L, request);
+
+        assertThat(result).isSameAs(response);
+
+        verify(departmentRepository).findByIdAndActiveTrue(1L);
+        verify(departmentRepository).existsByCodeIgnoreCaseAndIdNot("SENG", 1L);
+        verify(departmentMapper).updateDepartmentFromRequest(department, request);
+        verify(departmentMapper).toResponse(department);
+        verify(departmentRepository, never()).save(any());
+    }
+
+    @Test
+    void updateDepartment_shouldThrowException_whenDepartmentDoesNotExist() {
+        DepartmentUpdateRequest request = new DepartmentUpdateRequest(
+                "Software Engineering",
+                "SENG"
+        );
+
+        when(departmentRepository.findByIdAndActiveTrue(99L))
+                .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> departmentService.updateDepartment(99L, request))
+                .isInstanceOf(DepartmentNotFoundException.class)
+                .hasMessage("Department not found with id: 99");
+
+        verify(departmentRepository).findByIdAndActiveTrue(99L);
+        verify(departmentRepository, never()).existsByCodeIgnoreCaseAndIdNot(any(), anyLong());
+        verify(departmentMapper, never()).updateDepartmentFromRequest(any(), any());
+        verify(departmentMapper, never()).toResponse(any());
+    }
+
+    @Test
+    void updateDepartment_shouldThrowException_whenCodeBelongsToAnotherDepartment() {
+        DepartmentUpdateRequest request = new DepartmentUpdateRequest(
+                "Software Engineering",
+                "seng"
+        );
+        Department department = Department.builder()
+                .id(1L)
+                .name("Computer Engineering")
+                .code("CENG")
+                .active(true)
+                .build();
+
+        when(departmentRepository.findByIdAndActiveTrue(1L))
+                .thenReturn(Optional.of(department));
+        when(departmentRepository.existsByCodeIgnoreCaseAndIdNot("SENG", 1L))
+                .thenReturn(true);
+
+        assertThatThrownBy(() -> departmentService.updateDepartment(1L, request))
+                .isInstanceOf(DepartmentAlreadyExistsException.class)
+                .hasMessage("Department with code: SENG already exists");
+
+        verify(departmentRepository).findByIdAndActiveTrue(1L);
+        verify(departmentRepository).existsByCodeIgnoreCaseAndIdNot("SENG", 1L);
+        verify(departmentMapper, never()).updateDepartmentFromRequest(any(), any());
+        verify(departmentMapper, never()).toResponse(any());
     }
 
 }

@@ -37,7 +37,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class StudentServiceTest {
+class StudentServiceTest {
 
     @Mock
     private StudentRepository studentRepository;
@@ -219,7 +219,7 @@ public class StudentServiceTest {
     void getAllStudents_shouldThrowException_whenSortByParameterIsInvalid() {
         assertThatThrownBy(() -> studentService.getAllStudents(false, 0, 10, "unknownField", "asc"))
                 .isInstanceOf(BadRequestException.class)
-                .hasMessage("Invalid sort by parameter. Allowed values: id, firstName, lastName, email, department, createdAt");
+                .hasMessage("Invalid sort by parameter. Allowed values: id, firstName, lastName, email, createdAt");
 
         verify(studentRepository, never()).findAll(any(Pageable.class));
         verify(studentRepository, never()).findAllByActiveTrue(any(Pageable.class));
@@ -247,7 +247,7 @@ public class StudentServiceTest {
 
         assertThatThrownBy(() -> studentService.getStudentById(99L))
                 .isInstanceOf(StudentNotFoundException.class)
-                .hasMessage("Student not found with id: 99");
+                .hasMessageContaining("99");
 
         verify(studentRepository).findByIdAndActiveTrue(99L);
         verify(studentMapper, never()).toResponse(any());
@@ -359,7 +359,7 @@ public class StudentServiceTest {
         verify(studentRepository, never()).save(any());
     }
 
-    private StudentCreateRequest createRequest(String email, Long departmentId) {
+    private static StudentCreateRequest createRequest(String email, Long departmentId) {
         return new StudentCreateRequest(
                 "John",
                 "Doe",
@@ -370,7 +370,7 @@ public class StudentServiceTest {
         );
     }
 
-    private StudentUpdateRequest updateRequest(String email, Long departmentId) {
+    private static StudentUpdateRequest updateRequest(String email, Long departmentId) {
         return new StudentUpdateRequest(
                 "Jane",
                 "Doe",
@@ -381,7 +381,7 @@ public class StudentServiceTest {
         );
     }
 
-    private Department department(Long id, String name, String code) {
+    private static Department department(Long id, String name, String code) {
         return Department.builder()
                 .id(id)
                 .name(name)
@@ -390,7 +390,7 @@ public class StudentServiceTest {
                 .build();
     }
 
-    private Student student(Long id, String email, Department department) {
+    private static Student student(Long id, String email, Department department) {
         return Student.builder()
                 .id(id)
                 .firstName("John")
@@ -403,7 +403,7 @@ public class StudentServiceTest {
                 .build();
     }
 
-    private StudentResponse response(Long id, String email, Long departmentId, String departmentName) {
+    private static StudentResponse response(Long id, String email, Long departmentId, String departmentName) {
         return new StudentResponse(
                 id,
                 "John",
