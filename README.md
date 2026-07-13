@@ -208,3 +208,7 @@ Next planned improvements:
 - Tests
 - Authentication and authorization with Spring Security
 - Docker support
+
+
+
+A production-style Spring Boot REST API demonstrating layered architecture, JPA/Hibernate, PostgreSQL, Flyway migrations, validation, global exception handling, pagination, soft delete, and comprehensive testing (Unit, Web MVC, JPA Integration) with high code coverage.
