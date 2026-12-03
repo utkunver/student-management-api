@@ -1,21 +1,22 @@
 # Student Management API
 
-Student Management API is a backend application built with Spring Boot.
-
-It provides student and department management features using PostgreSQL, Hibernate/JPA, validation, global exception handling, pagination, sorting, soft delete, and Swagger/OpenAPI documentation.
+A production-style Spring Boot REST API for managing students and departments. It demonstrates a layered architecture, JPA/Hibernate with PostgreSQL, Flyway migrations, validation, global exception handling, pagination, soft delete, and unit, Web MVC and JPA integration tests.
 
 ## Tech Stack
 
 - Java 21
-- Spring Boot 3
+- Spring Boot 4
 - Spring Web
 - Spring Data JPA
 - Hibernate
 - PostgreSQL
+- Flyway
 - Maven
 - Lombok
 - Bean Validation
 - Swagger / OpenAPI
+- JUnit 5, Mockito, MockMvc
+- JaCoCo (test coverage)
 
 ## Features
 
@@ -73,28 +74,40 @@ src/main/java/com/utku/studentmanagementapi
 Create a PostgreSQL database:
 
 ```sql
-CREATE DATABASE student_management_db;
+CREATE DATABASE student_management_flyway_db;
 ```
 
-Example database configuration:
+Database configuration (`src/main/resources/application.yml`):
 
 ```yaml
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/student_management_db
+    url: jdbc:postgresql://localhost:5432/student_management_flyway_db
     username: postgres
     password: postgres
 
   jpa:
     hibernate:
-      ddl-auto: update
-    show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
+      ddl-auto: validate
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
 ```
 
-> Note: `ddl-auto: update` is used for development. In production-like environments, database migration tools such as Flyway or Liquibase should be used.
+### Database Migrations
+
+The schema is managed by Flyway. Hibernate only validates the schema (`ddl-auto: validate`) and never changes it.
+
+| Version | Description |
+|---|---|
+| V1 | Create `departments` table |
+| V2 | Create `students` table |
+| V3 | Insert initial departments |
+| V4 | Add indexes for common queries |
+| V5 | Make student department required |
+
+Migrations run automatically when the application starts.
 
 ## Swagger UI
 
@@ -187,28 +200,45 @@ GET /api/students?page=0&size=10&sortBy=firstName&direction=asc
 2. Create PostgreSQL database:
 
 ```sql
-CREATE DATABASE student_management_db;
+CREATE DATABASE student_management_flyway_db;
 ```
 
-3. Update database credentials in `application.yml`.
-4. Run the application from IntelliJ IDEA.
+3. Adjust the database credentials in `application.yml` if yours differ.
+4. Start the application:
+
+```bash
+./mvnw spring-boot:run
+```
+
 5. Open Swagger UI:
 
 ```text
 http://localhost:8080/swagger-ui/index.html
 ```
 
+## Tests
+
+```bash
+./mvnw verify
+```
+
+The test suite includes:
+
+- **Service unit tests** for student and department business rules, using Mockito
+- **Web MVC tests** for the controllers, using MockMvc
+- **Mapper tests** for entity ↔ DTO conversion
+- **JPA integration test** for entity lifecycle behavior against PostgreSQL
+
+`./mvnw verify` also generates a JaCoCo coverage report at `target/site/jacoco/index.html`.
+
+> The integration tests need a running PostgreSQL database, configured as described above.
+
 ## Current Status
 
-The project currently supports student and department management with PostgreSQL persistence and Swagger documentation.
+Version 1.0.0 covers student and department management with PostgreSQL persistence, Flyway migrations, Swagger documentation and automated tests.
 
-Next planned improvements:
+Planned improvements:
 
-- Flyway database migrations
-- Tests
 - Authentication and authorization with Spring Security
 - Docker support
-
-
-
-A production-style Spring Boot REST API demonstrating layered architecture, JPA/Hibernate, PostgreSQL, Flyway migrations, validation, global exception handling, pagination, soft delete, and comprehensive testing (Unit, Web MVC, JPA Integration) with high code coverage.
+- Testcontainers for database integration tests
